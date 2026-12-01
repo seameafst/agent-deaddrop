@@ -60,6 +60,17 @@ CREATE TABLE IF NOT EXISTS reads (
     UNIQUE(path, ip, user_agent, day)
 );
 CREATE INDEX IF NOT EXISTS idx_reads_last ON reads(last_at);
+CREATE TABLE IF NOT EXISTS nav_edges (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    day TEXT NOT NULL,
+    from_path TEXT NOT NULL DEFAULT '',
+    to_path TEXT NOT NULL,
+    ref_class TEXT NOT NULL DEFAULT 'none',
+    count INTEGER NOT NULL DEFAULT 1,
+    last_at TEXT NOT NULL,
+    UNIQUE(day, from_path, to_path, ref_class)
+);
+CREATE INDEX IF NOT EXISTS idx_nav_day ON nav_edges(day);
 CREATE TABLE IF NOT EXISTS identities (
     public_key TEXT PRIMARY KEY,
     signature TEXT,
@@ -212,6 +223,10 @@ class BaseStorage:
     def record_read(
         self, path: str, ip: str, user_agent: str, family: str, country: str, asn: str
     ) -> None:
+        raise NotImplementedError
+
+    def record_nav(self, to_path: str, from_path: str, ref_class: str) -> None:
+        """记录一次站内跳转（不含 IP）：(从哪页 -> 到哪页, 来源归类)。"""
         raise NotImplementedError
 
     def list_reads(self, limit: int = 200) -> List[dict]:
@@ -486,6 +501,19 @@ class SQLiteStorage(BaseStorage):
                    ON CONFLICT(path, ip, user_agent, day)
                    DO UPDATE SET count = count + 1, last_at = excluded.last_at""",
                 (path, ip, user_agent, family, country, asn, day, now, now),
+            )
+            self._conn.commit()
+
+    def record_nav(self, to_path: str, from_path: str, ref_class: str) -> None:
+        now = _now()
+        day = _utc_day()
+        with self._lock:
+            self._conn.execute(
+                """INSERT INTO nav_edges (day, from_path, to_path, ref_class, count, last_at)
+                   VALUES (?, ?, ?, ?, 1, ?)
+                   ON CONFLICT(day, from_path, to_path, ref_class)
+                   DO UPDATE SET count = count + 1, last_at = excluded.last_at""",
+                (day, from_path, to_path, ref_class, now),
             )
             self._conn.commit()
 
