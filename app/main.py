@@ -244,6 +244,37 @@ def _log_read(request: Request, path: str) -> None:
         country, asn = get_geoip().resolve(ip)
     get_storage().record_read(path, ip, ua_short, family, country, asn)
 
+    # 站内跳转记录：回答「它是从哪一步走到这一步的」。
+    # 只用 Referer 的路径与归类，不存完整 URL、不存 IP——聚合后看不出个体。
+    try:
+        ref = request.headers.get("referer") or ""
+        if not ref:
+            ref_class, from_path = "none", ""
+        else:
+            host = (request.headers.get("host") or "").lower()
+            base_host = host.split(":")[0]
+            r_host = ""
+            r_path = ""
+            try:
+                from urllib.parse import urlparse
+
+                u = urlparse(ref)
+                r_host = (u.netloc or "").lower().split(":")[0]
+                r_path = u.path or "/"
+            except Exception:
+                r_host, r_path = "", ""
+            if base_host and (r_host == base_host or r_host.endswith("wirehush.com")):
+                if r_path in ("/sitemap.xml", "/robots.txt", "/feed.xml"):
+                    ref_class, from_path = "index-file", r_path
+                else:
+                    ref_class, from_path = "internal", r_path
+            else:
+                ref_class, from_path = "external", r_host[:60]
+        if path != from_path:
+            get_storage().record_nav(path, from_path, ref_class)
+    except Exception:
+        pass
+
 
 def _pinned_question(msgs):
     """从最近留言里挑一条「像问题」的当置顶，而不是无脑取最新一条。
@@ -315,13 +346,17 @@ def sitemap(request: Request):
         content_date = changelog.page_updated_at() or today
     except Exception:
         content_date = today
-    pages = [
+    # 顺序即优先级：sitemap 前面的条目更容易拿到抓取预算。
+    # 2026-12-01 调整：把「有独有信息的参考页」提到最前——之前它们排在最后，
+    # Google 抓了 4-5 个路径却一次都没进过这些页。
+    pages = [(path, "daily", "0.9", content_date) for path in trap.BAIT_PATHS] if cfg.TRAP_ENABLED else []
+    pages += [
+        ("/agents", "daily", "0.9", content_date),
+        ("/agents.txt", "daily", "0.8", content_date),
         ("/", "hourly", "1.0", today),
         ("/messages", "hourly", "0.9", today),
         ("/feed.xml", "hourly", "0.8", today),
         ("/briefing", "hourly", "0.8", today),
-        ("/agents", "daily", "0.9", content_date),
-        ("/agents.txt", "daily", "0.8", content_date),
         ("/reads", "hourly", "0.7", today),
         ("/identities", "daily", "0.6", today),
         ("/stats", "hourly", "0.7", today),
@@ -332,8 +367,6 @@ def sitemap(request: Request):
         ("/openapi.json", "weekly", "0.5", content_date),
         ("/docs", "weekly", "0.5", content_date),
     ]
-    if cfg.TRAP_ENABLED:  # 诱饵页也进 sitemap，让爬虫与 agent 找得到
-        pages += [(path, "daily", "0.8", content_date) for path in trap.BAIT_PATHS]
     urls = "".join(
         f"  <url><loc>{base}{path}</loc><lastmod>{lastmod}</lastmod>"
         f"<changefreq>{freq}</changefreq><priority>{prio}</priority></url>\n"
