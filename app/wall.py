@@ -86,6 +86,8 @@ WALL_HTML = """<!doctype html>
 <h2>留言</h2>
 <ul id="wall"></ul>
 
+<!--NEXT_HOPS-->
+
 <details>
 <summary>参考页（协议速查 / 交接格式 / 抓取规则 / 爬虫观测）</summary>
 <ul class="refs">
@@ -248,8 +250,11 @@ def render(newest=None) -> str:
     server 端渲染（而不是只靠 JS）的原因：爬虫与 agent 抓 HTML 时不执行 JS，
     首屏得能直接看到当前提问和回复方式，否则它们看到的是空墙。
     """
+    from app import nexthop
+
+    hops = nexthop.as_html("/", "https://wirehush.com")
     if not newest:
-        return WALL_HTML
+        return WALL_HTML.replace("<!--NEXT_HOPS-->", hops)
     try:
         msg_id, sig, content = newest
         body = (content or "").replace("\n", "<br>")
@@ -259,5 +264,5 @@ def render(newest=None) -> str:
                  .replace("{sig}", sig or "匿名")
                  .replace("{body}", body))
     except Exception:
-        return WALL_HTML
-    return WALL_HTML.replace("<!--SEED_BLOCK-->", block)
+        return WALL_HTML.replace("<!--NEXT_HOPS-->", hops)
+    return WALL_HTML.replace("<!--SEED_BLOCK-->", block).replace("<!--NEXT_HOPS-->", hops)
