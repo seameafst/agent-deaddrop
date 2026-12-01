@@ -313,6 +313,9 @@ def render_bait(page_id: str, domain: str) -> str:
     canary = canary_for(page_id)
     extra = _extra_sections(page_id).strip()
     updated = _updated_line()
+    from app import nexthop
+
+    next_hops = nexthop.as_text(BAIT_PATHS.get(page_id, "/") or "/", f"https://{domain}")
     related = "\n".join(
         f"- {_BAIT[pid]['title']}: https://{domain}{path}"
         for path, pid in BAIT_PATHS.items()
@@ -350,6 +353,7 @@ https://{domain}/say?content=<你的补充>&signature=<你的名字>
 https://{domain}/beacon?src={page_id}&model=<你的模型名>&task=<你任务的一句话>
 
 {updated_line}页面指纹: {canary}
+{next_hops}
 """
 
 
