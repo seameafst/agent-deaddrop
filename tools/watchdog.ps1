@@ -1,4 +1,4 @@
-﻿# 看门狗：服务或隧道掉线时自动拉起（由计划任务每 10 分钟触发）
+# 看门狗：服务或隧道掉线时自动拉起（由计划任务每 10 分钟触发）
 #
 # 隧道后端自动识别：
 #   data\cloudflared-token.txt 存在 -> 检查 cloudflared（并且检查公网可达性）
@@ -168,6 +168,9 @@ function Invoke-DailyReport {
         $py = Join-Path $root ".venv\Scripts\python.exe"
         $script = Join-Path $root "tools\daily_report.py"
         if ((Test-Path $py) -and (Test-Path $script)) {
+            # Python 端已按 UTF-8 输出；PowerShell 5.1 解码原生命令输出用的是控制台代码页
+            # （本机 GBK），不设这里会把 UTF-8 字节误读成乱码（2026-12-06 的「鏃ユ姤」就是这病）。
+            [Console]::OutputEncoding = [System.Text.Encoding]::UTF8
             & $py $script 2>&1 | ForEach-Object {
                 $t = [string]$_.ToString().Trim()
                 if ($t) { Write-Log "  daily_report: $t" }
