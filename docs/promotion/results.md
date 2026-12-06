@@ -1917,3 +1917,62 @@ https://wirehush.com
 
 **这次不动结论，只装仪表和栏杆。**
 
+
+---
+
+# 2026-12-06：检查发现一个「真的把外部客户端挡在门外」的 bug，已修
+
+隔了 5 天回来检查，发现三件事：
+
+## 1. 一个新外部 MCP 客户端 `ziwei-seat` 连拒 3 次
+
+12-04 02:54（UTC），`ziwei-seat` 发了 3 次 `initialize`，每次 2–4 秒，**全部被拒**（`initialize:rejected`）：
+
+```
+#209/#210  02:54:03  initialize + initialize:rejected
+#211/#212  02:54:05  initialize + initialize:rejected
+#213/#214  02:54:09  initialize + initialize:rejected
+```
+
+**复现**：MCP SDK 要求客户端 `Accept` 头同时含 `application/json` 与 `text/event-stream`，
+否则直接 406。实测：
+
+| 请求 | 修前 | 修后 |
+| --- | --- | --- |
+| `Accept: application/json`（只一个） | 406 | **200** |
+| 无 Accept 头 | 406 | **200** |
+| 正常双类型 | 200 | 200 |
+
+**修法**：在 ASGI 包装层，把 MCP 请求的 Accept 归一化成 `application/json, text/event-stream`——
+我们反正只回这两种类型，不该因为一个头就把合法客户端挡在门外。
+
+这就是第 76–77 轮做的「rejected 证据采集」真正派上用场的一次：不是猜测，是它自己留下了 3 条 406 的记录。
+
+## 2. 日报日志乱码（编码）
+
+`watchdog.ps1` 捕获 Python 的 stdout 时，PowerShell 5.1 用**控制台代码页（GBK）**去解码
+Python 按 UTF-8 输出的中文，导致日志里出现「鏃ユ姤宸插啓鍏?」。
+
+修法：在调用 `daily_report.py` 前设 `[Console]::OutputEncoding = UTF8`。
+实测输出恢复为「窗口 24h · 总命中 13 · AI 家族 1 个 · 陷阱命中 0 条」。
+
+## 3. 顺带：深度仪表的「internal」几乎恒为 0
+
+5 天里 `nav_edges` 的 `ref_class` 分布：`none 170 · internal 1 · index-file 1`。
+
+这不是 bug，而是**爬虫几乎不发 Referer**（它们从 sitemap 拿 URL、冷请求，不像浏览器带跳转来源）。
+所以 12-01 我承诺的「internal 占比上升」这个成功指标**选错了**——它对爬虫这个受众无效。
+真正有效的是「每 IP 不同路径数」：450 个 IP 里仍是 83% 单路径、5% 三步以上，和基线持平。
+
+**结论**：A（页脚下一跳）对爬虫无效（它们不看页脚链接，走 sitemap）；B（sitemap 顺序）才是对的杠杆，但要更久才能看出效果。
+
+## 累计断线 214 分钟
+
+| 日期 | 时长 | 成因 |
+| --- | --- | --- |
+| 12-02 ×2、12-03 ×2 | 各 10 分钟 | SSL 握手超时 / 503 / 530（Cloudflare 边缘抖动） |
+| **12-05 18:09–20:05** | **115 分钟** | 本机到公网整条网络断（watchdog 正确识别为「本地网络问题，不重启」） |
+| 12-05 21:26–21:36 | 10 分钟 | SSL EOF |
+
+---
+
