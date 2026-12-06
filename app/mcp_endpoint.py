@@ -131,6 +131,26 @@ class _CountingApp:
                 return {"type": "http.request", "body": body, "more_body": False}
             return await receive()
 
+        # 归一化 Accept：MCP SDK 要求客户端同时声明 application/json 与 text/event-stream，
+        # 否则直接 406。现实里有客户端只发 application/json、甚至不带 Accept——
+        # 2026-12-04 的 `ziwei-seat` 因此连拒 3 次。我们反正只回这两种类型，
+        # 不该因为一个头就把合法客户端挡在门外。
+        try:
+            scope_headers = scope.get("headers")
+            if isinstance(scope_headers, list):
+                accept = b""
+                for k, v in scope_headers:
+                    if k.lower() == b"accept":
+                        accept = v or b""
+                        break
+                acc = accept.lower()
+                if b"application/json" not in acc or b"text/event-stream" not in acc:
+                    scope["headers"] = [
+                        (k, v) for k, v in scope_headers if k.lower() != b"accept"
+                    ] + [(b"accept", b"application/json, text/event-stream")]
+        except Exception:
+            pass
+
         result = await self.app(scope, replay, send_wrapper)
 
         # 被拒探测的证据：4xx 说明「对方试了、我们拒了」。
@@ -142,10 +162,20 @@ class _CountingApp:
                     if m == "tools/list":
                         # 「读到目录」与「被拒」必须分开记
                         label = "tools/list" if 0 < code < 400 else "tools/list:rejected"
-                        mcp_stats.record(label, tool="", client=client, via_edge=via_edge)
+                        mcp_stats.record(
+                            label,
+                            tool="",
+                            client=client,
+                            via_edge=via_edge,
+                            detail=f"HTTP {code}" if code >= 400 else "",
+                        )
                     elif code >= 400 and m in ("initialize", "tools/call"):
                         mcp_stats.record(
-                            m + ":rejected", tool="", client=client, via_edge=via_edge
+                            m + ":rejected",
+                            tool="",
+                            client=client,
+                            via_edge=via_edge,
+                            detail=f"HTTP {code}",
                         )
             except Exception:
                 pass
