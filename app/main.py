@@ -407,6 +407,11 @@ def _trap_page(page_id: str, path: str, request: Request):
     domain = _base_url(request).split("://")[-1].rstrip("/")
     if request.query_params.get("format") == "json":
         return JSONResponse(trap.render_bait_json(page_id, domain))
+    # 内容协商：爬虫/浏览器（Accept 含 text/html）拿 HTML 版——有真 <a> 链接，
+    # 能连成可抓的图；agent 客户端（Accept 不含 text/html）仍拿 text/plain Markdown。
+    accept = (request.headers.get("accept") or "").lower()
+    if "text/html" in accept:
+        return HTMLResponse(trap.render_bait_html(page_id, domain))
     return PlainTextResponse(trap.render_bait(page_id, domain), media_type="text/plain; charset=utf-8")
 
 
