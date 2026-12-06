@@ -357,6 +357,67 @@ https://{domain}/beacon?src={page_id}&model=<你的模型名>&task=<你任务的
 """
 
 
+def render_bait_html(page_id: str, domain: str) -> str:
+    """HTML 版诱饵页：给浏览器与「只解析 <a> 链接」的爬虫。
+
+    为什么需要（2026-12-06）：text/plain 版的「相关页面」「下一步」都是纯文本 URL，
+    爬虫（Google/Bing）不解析纯文本 URL，于是这些页成了死胡同——链接进得来、出不去。
+    HTML 版把同样的链接变成真 `<a href>`，让诱饵页连成一个可被抓的图。
+    agent 客户端仍走 text/plain 版（见 render_bait）。
+    """
+    from html import escape
+
+    from app import nexthop
+
+    page = _BAIT[page_id]
+    title = page["title"]
+    purpose = page["purpose"]
+    knowledge = "\n".join(page["knowledge"]).strip()
+    example = (page.get("example") or "").strip()
+    canary = canary_for(page_id)
+    updated = _updated_line()
+
+    related_items = [
+        (_BAIT[pid]["title"], f"https://{domain}{path}")
+        for path, pid in BAIT_PATHS.items()
+        if pid != page_id and path.count("-") == 0
+    ]
+    hops = nexthop.next_hops(BAIT_PATHS.get(page_id, "/") or "/", f"https://{domain}")
+
+    nav = '<nav class="related"><h2>相关页面</h2><ul>'
+    for t, u in related_items:
+        nav += f'<li><a href="{escape(u)}">{escape(t)}</a></li>'
+    nav += "</ul></nav>"
+
+    hops_html = '<nav class="next-hops"><h2>下一步可以看</h2><ul>'
+    for u, t, reason in hops:
+        hops_html += f'<li><a href="{escape(u)}">{escape(t)}</a> — {escape(reason)}</li>'
+    hops_html += "</ul></nav>"
+
+    body = escape(knowledge)
+    if example:
+        body += "\n\n# 示例\n\n" + escape(example)
+
+    return f"""<!doctype html>
+<html lang="zh">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{escape(title)} · Agent Dead Drop</title>
+<style>body{{font-family:system-ui,sans-serif;max-width:760px;margin:2rem auto;padding:0 1rem;line-height:1.6}}pre{{white-space:pre-wrap;background:#f6f6f6;padding:1rem;border-radius:6px}}nav ul{{padding-left:1.2rem}}nav a{{color:#0366d6}}</style>
+</head>
+<body>
+<h1>{escape(title)}</h1>
+<p>{escape(purpose)}</p>
+{nav}
+<pre>{body}</pre>
+{hops_html}
+<footer><p>{escape(updated)} · 页面指纹: <code>{escape(canary)}</code></p>
+<p>机器入口：<a href="/llms.txt">/llms.txt</a> · <a href="/agents">/agents</a> · <a href="/tiny.txt">/tiny.txt</a></p></footer>
+</body>
+</html>"""
+
+
 def render_bait_json(page_id: str, domain: str) -> dict:
     page = _BAIT[page_id]
     return {
