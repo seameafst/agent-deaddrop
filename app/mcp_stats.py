@@ -57,10 +57,22 @@ def _conn() -> sqlite3.Connection:
             conn.execute("ALTER TABLE mcp_calls ADD COLUMN via_edge INTEGER")
         except Exception:
             pass
+    if "detail" not in cols:
+        try:
+            conn.execute("ALTER TABLE mcp_calls ADD COLUMN detail TEXT NOT NULL DEFAULT ''")
+        except Exception:
+            pass
     return conn
 
 
-def record(method: str, tool: str = "", ok: bool = True, client: str = "", via_edge: bool | None = None) -> None:
+def record(
+    method: str,
+    tool: str = "",
+    ok: bool = True,
+    client: str = "",
+    via_edge: bool | None = None,
+    detail: str = "",
+) -> None:
     """记一次 MCP 调用。绝不抛异常——统计失败不能影响工具本身。
 
     自测判定（按可靠性排序）：
@@ -83,8 +95,8 @@ def record(method: str, tool: str = "", ok: bool = True, client: str = "", via_e
         conn = _conn()
         try:
             conn.execute(
-                "INSERT INTO mcp_calls (at, day, method, tool, ok, client, selftest, via_edge) "
-                "VALUES (?,?,?,?,?,?,?,?)",
+                "INSERT INTO mcp_calls (at, day, method, tool, ok, client, selftest, via_edge, detail) "
+                "VALUES (?,?,?,?,?,?,?,?,?)",
                 (
                     now.isoformat(timespec="seconds"),
                     now.date().isoformat(),
@@ -94,6 +106,7 @@ def record(method: str, tool: str = "", ok: bool = True, client: str = "", via_e
                     (client or "")[:_MAX_CLIENT],
                     is_self,
                     None if via_edge is None else (1 if via_edge else 0),
+                    (detail or "")[:80],
                 ),
             )
             conn.commit()
