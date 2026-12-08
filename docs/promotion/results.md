@@ -2029,3 +2029,57 @@ Python 按 UTF-8 输出的中文，导致日志里出现「鏃ユ姤宸插啓鍏
 
 ---
 
+
+---
+
+# 2026-12-08：看门狗静默死亡 2 天——是我的 edit 把 BOM 搞丢了
+
+## 现象
+
+17:00 查的时候，`watchdog-loop.log` 每 10 分钟一条 `watchdog finished (exit=1)`，
+而 `watchdog.log` 自 **12-06 17:02** 之后**再没写过一行**。看门狗死了 2 天，只是没崩出声。
+
+## 根因（这次查清楚了，不是玄学）
+
+我 12-06 用 `edit` 工具改 `watchdog.ps1` 时，工具把文件重写成了**不带 BOM 的 UTF-8**。
+而 PowerShell 5.1 读 `.ps1` 时：**有 BOM → 按 UTF-8；无 BOM → 按 GBK（本机代码页）**。
+于是文件里的中文 UTF-8 字节被当成 GBK 读，某些字符的字节正好落在 `"` 或 `\` 上，
+把字符串的引号「切断」→ 语法错误：
+
+```
+watchdog.ps1:221  The Try statement is missing its Catch or Finally block
+watchdog.ps1:280  The string is missing the terminator
+```
+
+**脚本连第一行 `Write-Log` 都没走到就 exit 1**——所以日志里什么都看不到，静默死亡。
+
+## 这 2 天看门狗没做任何事
+
+- 日报停更（12-07、12-08 都没生成）
+- 隧道退化到 `conns=4` 没人管（正常 8）
+- 站点没挂纯粹是运气（uvicorn + cloudflared 自己活着）
+
+修复后**第一次跑就抓到了真问题**：
+
+```
+[20:16:27] API 报告隧道异常（status=degraded, conns=4）-> 重启 cloudflared
+[20:16:43] 重启后 API 报告 healthy（conns=8）
+[20:16:27] daily_report: 窗口 24h · 总命中 36 · AI 家族 1 个 · 陷阱命中 0 条   ← 乱码也好了
+```
+
+## 修法 + 排查同类地雷
+
+1. 给 `watchdog.ps1` 补回 UTF-8 BOM → exit 0，日报/隧道检查恢复正常
+2. 全仓扫一遍「含中文但无 BOM」的 `.ps1`，又揪出两个：`refresh_dataset.ps1`、`_flash_measure.ps1`，一并补 BOM
+3. 清零
+
+## 教训（写进血泪本）
+
+> **任何含中文的 `.ps1` 必须带 UTF-8 BOM。** `edit` 工具会剥掉 BOM，
+> 改完这类文件要顺手补回——否则 PowerShell 5.1 按 GBK 读，中文把引号切断，脚本静默死亡。
+
+这一条和之前的「`Start-Process` 的 ExitCode 读不到」「`$LASTEXITCODE` 假成功」是同一个家族的病：
+**PowerShell 的机制在 Windows 中文环境下的隐性坑，都是「看着在跑、其实已经死了」。**
+
+---
+
