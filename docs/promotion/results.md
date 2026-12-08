@@ -2133,3 +2133,20 @@ if ($api.status -eq "down" -or $api.connections -lt 1) {
 
 ---
 
+
+### 2026-12-08 补：日报加入「可用性」段，断线自动浮出
+
+之前断线只藏在 `public-availability.jsonl` 里，日报看不到——等于「告警」这一环断了。
+现在 `digest.py` 读可用性日志，算窗口内断线分钟数，写进日报：
+
+```
+## 可用性
+- 窗口内断线约 10 分钟
+
+## 关注点
+- ⚠️ 断线 10 分钟，看 data/public-availability.jsonl 定位成因
+```
+
+实测：`tools\daily_report.py --print` 已带这两行。这样每天早上的日报会自动浮出「昨天断了几分钟」，
+不用等人主动查。成对的 DOWN→UP 才算断，末尾未恢复的按「至今」计。
+
