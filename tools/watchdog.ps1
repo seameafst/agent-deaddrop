@@ -200,8 +200,8 @@ if ($serviceOk -and $tunnelOk) {
     if ($cfMode) {
         $api = Get-TunnelStatusApi
         if ($null -ne $api) {
-            if ($api.status -ne "healthy" -or $api.connections -lt 1) {
-                Write-Log "API 报告隧道异常（status=$($api.status), conns=$($api.connections)）-> 重启 cloudflared"
+            if ($api.status -eq "down" -or $api.connections -lt 1) {
+                Write-Log "API 报告隧道 down（status=$($api.status), conns=$($api.connections)）-> 重启 cloudflared"
                 if (-not (Restart-Cloudflared)) {
                     Write-Log "cloudflared 重启失败"
                     exit 1
@@ -219,7 +219,12 @@ if ($serviceOk -and $tunnelOk) {
                 Write-Log "重启后 API 仍异常（status=$($api2.status), conns=$($api2.connections)），下次再试"
                 exit 1
             }
-            # API 权威判定健康 —— 不再依赖公网探测，避免本机网络抖动引发频繁重启
+            # degraded（仍在服务、只是连接数少）不重启——反复重启会制造 10 分钟级中断，
+            # 12-03 曾因这个在 2 小时内重启 5 次。down / conns=0 才真该重启。
+            if ($api.status -eq "degraded") {
+                Write-Log "API 报告 degraded（conns=$($api.connections)）仍在服务，不重启"
+            }
+            # API 权威判定健康（或 degraded 但可用）——不再依赖公网探测，避免本机网络抖动引发频繁重启
             exit 0
         }
 
