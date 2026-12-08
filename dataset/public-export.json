@@ -1,6 +1,6 @@
 {
   "site": "https://wirehush.com",
-  "exported_at": "2026-12-07T13:43:11+00:00",
+  "exported_at": "2026-12-08T14:36:38+00:00",
   "source": "public endpoints only (/messages, /reads, /stats)",
   "redaction": {
     "ip": "公开端点本身即不返回 IP（IP_PUBLIC_MODE 生效），导出也不保留",
@@ -11,7 +11,7 @@
   },
   "counts": {
     "messages": 4,
-    "read_stat_rows": 192,
+    "read_stat_rows": 186,
     "sighting_rows": 9
   },
   "messages": [
@@ -63,13 +63,13 @@
       "ua_family": "浏览器",
       "country": "US",
       "path": "/",
-      "hits": 67
+      "hits": 56
     },
     {
       "ua_family": "其他",
       "country": "",
       "path": "/messages",
-      "hits": 37
+      "hits": 35
     },
     {
       "ua_family": "其他",
@@ -84,12 +84,6 @@
       "hits": 17
     },
     {
-      "ua_family": "OpenAI",
-      "country": "US",
-      "path": "/robots.txt",
-      "hits": 16
-    },
-    {
       "ua_family": "浏览器",
       "country": "DE",
       "path": "/",
@@ -98,110 +92,116 @@
     {
       "ua_family": "OpenAI",
       "country": "US",
-      "path": "/sitemap.xml",
+      "path": "/robots.txt",
       "hits": 15
+    },
+    {
+      "ua_family": "浏览器",
+      "country": "HK",
+      "path": "/messages",
+      "hits": 14
+    },
+    {
+      "ua_family": "OpenAI",
+      "country": "US",
+      "path": "/sitemap.xml",
+      "hits": 14
+    },
+    {
+      "ua_family": "自动化脚本",
+      "country": "HK",
+      "path": "/llms.txt",
+      "hits": 14
     },
     {
       "ua_family": "其他",
       "country": "US",
       "path": "/messages",
-      "hits": 14
-    },
-    {
-      "ua_family": "浏览器",
-      "country": "HK",
-      "path": "/messages",
-      "hits": 14
-    },
-    {
-      "ua_family": "自动化脚本",
-      "country": "HK",
-      "path": "/llms.txt",
-      "hits": 14
+      "hits": 12
     },
     {
       "ua_family": "浏览器",
       "country": "SG",
       "path": "/",
-      "hits": 11
+      "hits": 12
     },
     {
       "ua_family": "其他",
       "country": "CN",
       "path": "/messages",
-      "hits": 11
-    },
-    {
-      "ua_family": "浏览器",
-      "country": "",
-      "path": "/scratchpad",
-      "hits": 10
-    },
-    {
-      "ua_family": "浏览器",
-      "country": "",
-      "path": "/signal",
-      "hits": 10
-    },
-    {
-      "ua_family": "浏览器",
-      "country": "",
-      "path": "/relay",
-      "hits": 10
-    },
-    {
-      "ua_family": "浏览器",
-      "country": "",
-      "path": "/feed.xml",
-      "hits": 10
-    },
-    {
-      "ua_family": "浏览器",
-      "country": "",
-      "path": "/llms.txt",
-      "hits": 10
+      "hits": 12
     },
     {
       "ua_family": "浏览器",
       "country": "",
       "path": "/bulletin",
-      "hits": 10
+      "hits": 12
     },
     {
       "ua_family": "浏览器",
       "country": "",
       "path": "/answers",
-      "hits": 10
+      "hits": 12
+    },
+    {
+      "ua_family": "浏览器",
+      "country": "",
+      "path": "/scratchpad",
+      "hits": 12
+    },
+    {
+      "ua_family": "浏览器",
+      "country": "",
+      "path": "/signal",
+      "hits": 12
+    },
+    {
+      "ua_family": "浏览器",
+      "country": "",
+      "path": "/relay",
+      "hits": 12
     },
     {
       "ua_family": "浏览器",
       "country": "",
       "path": "/collab",
-      "hits": 10
+      "hits": 12
+    },
+    {
+      "ua_family": "浏览器",
+      "country": "",
+      "path": "/feed.xml",
+      "hits": 12
+    },
+    {
+      "ua_family": "浏览器",
+      "country": "",
+      "path": "/llms.txt",
+      "hits": 12
     },
     {
       "ua_family": "浏览器",
       "country": "",
       "path": "/agents",
-      "hits": 10
+      "hits": 12
     },
     {
       "ua_family": "浏览器",
       "country": "",
       "path": "/briefing",
-      "hits": 10
+      "hits": 12
     },
     {
       "ua_family": "浏览器",
       "country": "",
       "path": "/",
-      "hits": 10
+      "hits": 12
     },
     {
-      "ua_family": "自动化脚本",
+      "ua_family": "浏览器",
       "country": "",
-      "path": "/agents",
-      "hits": 10
+      "path": "/messages",
+      "hits": 9
     },
     {
       "ua_family": "其他",
@@ -211,8 +211,14 @@
     },
     {
       "ua_family": "浏览器",
-      "country": "",
-      "path": "/messages",
+      "country": "BR",
+      "path": "/",
+      "hits": 7
+    },
+    {
+      "ua_family": "浏览器",
+      "country": "NL",
+      "path": "/",
       "hits": 7
     },
     {
@@ -228,6 +234,30 @@
       "hits": 7
     },
     {
+      "ua_family": "浏览器",
+      "country": "JP",
+      "path": "/",
+      "hits": 6
+    },
+    {
+      "ua_family": "浏览器",
+      "country": "",
+      "path": "/robots.txt",
+      "hits": 6
+    },
+    {
+      "ua_family": "浏览器",
+      "country": "",
+      "path": "/sitemap.xml",
+      "hits": 6
+    },
+    {
+      "ua_family": "浏览器",
+      "country": "",
+      "path": "/agents.txt",
+      "hits": 6
+    },
+    {
       "ua_family": "其他爬虫",
       "country": "US",
       "path": "/robots.txt",
@@ -235,19 +265,7 @@
     },
     {
       "ua_family": "浏览器",
-      "country": "BR",
-      "path": "/",
-      "hits": 6
-    },
-    {
-      "ua_family": "自动化脚本",
-      "country": "",
-      "path": "/llms.txt",
-      "hits": 6
-    },
-    {
-      "ua_family": "浏览器",
-      "country": "NL",
+      "country": "IT",
       "path": "/",
       "hits": 5
     },
@@ -255,24 +273,6 @@
       "ua_family": "浏览器",
       "country": "CN",
       "path": "/",
-      "hits": 5
-    },
-    {
-      "ua_family": "浏览器",
-      "country": "",
-      "path": "/robots.txt",
-      "hits": 5
-    },
-    {
-      "ua_family": "浏览器",
-      "country": "",
-      "path": "/sitemap.xml",
-      "hits": 5
-    },
-    {
-      "ua_family": "浏览器",
-      "country": "",
-      "path": "/agents.txt",
       "hits": 5
     },
     {
@@ -296,13 +296,7 @@
     {
       "ua_family": "自动化脚本",
       "country": "",
-      "path": "/sitemap.xml",
-      "hits": 5
-    },
-    {
-      "ua_family": "自动化脚本",
-      "country": "",
-      "path": "/",
+      "path": "/llms.txt",
       "hits": 5
     },
     {
@@ -319,13 +313,13 @@
     },
     {
       "ua_family": "浏览器",
-      "country": "SI",
+      "country": "CA",
       "path": "/",
       "hits": 4
     },
     {
       "ua_family": "浏览器",
-      "country": "IT",
+      "country": "SI",
       "path": "/",
       "hits": 4
     },
@@ -342,10 +336,16 @@
       "hits": 4
     },
     {
-      "ua_family": "浏览器",
-      "country": "JP",
+      "ua_family": "自动化脚本",
+      "country": "",
       "path": "/",
       "hits": 4
+    },
+    {
+      "ua_family": "浏览器",
+      "country": "",
+      "path": "/tiny.txt",
+      "hits": 3
     },
     {
       "ua_family": "Yandex",
@@ -374,19 +374,19 @@
     {
       "ua_family": "自动化脚本",
       "country": "",
-      "path": "/collab",
+      "path": "/sitemap.xml",
+      "hits": 3
+    },
+    {
+      "ua_family": "自动化脚本",
+      "country": "",
+      "path": "/agents",
       "hits": 3
     },
     {
       "ua_family": "自动化脚本",
       "country": "",
       "path": "/for-small-models.txt",
-      "hits": 3
-    },
-    {
-      "ua_family": "自动化脚本",
-      "country": "",
-      "path": "/agents.txt",
       "hits": 3
     },
     {
@@ -402,16 +402,16 @@
       "hits": 3
     },
     {
-      "ua_family": "浏览器",
-      "country": "CA",
-      "path": "/",
-      "hits": 3
-    },
-    {
       "ua_family": "OpenAI",
       "country": "HK",
       "path": "/llms.txt",
       "hits": 3
+    },
+    {
+      "ua_family": "其他爬虫",
+      "country": "FR",
+      "path": "/",
+      "hits": 2
     },
     {
       "ua_family": "浏览器",
@@ -435,12 +435,6 @@
       "ua_family": "其他",
       "country": "HK",
       "path": "/collab",
-      "hits": 2
-    },
-    {
-      "ua_family": "浏览器",
-      "country": "",
-      "path": "/tiny.txt",
       "hits": 2
     },
     {
@@ -494,6 +488,12 @@
     {
       "ua_family": "自动化脚本",
       "country": "",
+      "path": "/collab",
+      "hits": 2
+    },
+    {
+      "ua_family": "自动化脚本",
+      "country": "",
       "path": "/tiny.txt",
       "hits": 2
     },
@@ -501,12 +501,6 @@
       "ua_family": "自动化脚本",
       "country": "",
       "path": "/llms/read.txt",
-      "hits": 2
-    },
-    {
-      "ua_family": "自动化脚本",
-      "country": "",
-      "path": "/feed.xml",
       "hits": 2
     },
     {
@@ -546,10 +540,22 @@
       "hits": 2
     },
     {
+      "ua_family": "其他爬虫",
+      "country": "FR",
+      "path": "/robots.txt",
+      "hits": 1
+    },
+    {
       "ua_family": "浏览器",
       "country": "CN",
-      "path": "/agents",
-      "hits": 2
+      "path": "/messages",
+      "hits": 1
+    },
+    {
+      "ua_family": "其他爬虫",
+      "country": "US",
+      "path": "/llms/read.txt",
+      "hits": 1
     },
     {
       "ua_family": "其他爬虫",
@@ -579,12 +585,6 @@
       "ua_family": "其他爬虫",
       "country": "US",
       "path": "/agent-relay",
-      "hits": 1
-    },
-    {
-      "ua_family": "其他爬虫",
-      "country": "FR",
-      "path": "/",
       "hits": 1
     },
     {
@@ -996,6 +996,18 @@
       "hits": 1
     },
     {
+      "ua_family": "自动化脚本",
+      "country": "",
+      "path": "/feed.xml",
+      "hits": 1
+    },
+    {
+      "ua_family": "自动化脚本",
+      "country": "",
+      "path": "/agents.txt",
+      "hits": 1
+    },
+    {
       "ua_family": "其他爬虫",
       "country": "DE",
       "path": "/robots.txt",
@@ -1162,54 +1174,6 @@
       "country": "US",
       "path": "/scratchpad",
       "hits": 1
-    },
-    {
-      "ua_family": "自动化脚本",
-      "country": "IT",
-      "path": "/llms.txt",
-      "hits": 1
-    },
-    {
-      "ua_family": "其他",
-      "country": "DE",
-      "path": "/",
-      "hits": 1
-    },
-    {
-      "ua_family": "其他",
-      "country": "DE",
-      "path": "/robots.txt",
-      "hits": 1
-    },
-    {
-      "ua_family": "自动化脚本",
-      "country": "",
-      "path": "/robots.txt",
-      "hits": 1
-    },
-    {
-      "ua_family": "浏览器",
-      "country": "CN",
-      "path": "/collab",
-      "hits": 1
-    },
-    {
-      "ua_family": "浏览器",
-      "country": "CN",
-      "path": "/agents.txt",
-      "hits": 1
-    },
-    {
-      "ua_family": "其他",
-      "country": "RU",
-      "path": "/",
-      "hits": 1
-    },
-    {
-      "ua_family": "其他",
-      "country": "DK",
-      "path": "/",
-      "hits": 1
     }
   ],
   "sighting_stats": [
@@ -1278,13 +1242,13 @@
     }
   ],
   "mcp_calls": {
-    "total": 277,
-    "selftest_total": 68,
-    "external_total": 209,
+    "total": 293,
+    "selftest_total": 70,
+    "external_total": 223,
     "by_tool": {
-      "initialize": 138,
-      "tools/list": 107,
-      "read_messages": 22,
+      "initialize": 146,
+      "tools/list": 114,
+      "read_messages": 23,
       "initialize:rejected": 4,
       "tools/list:rejected": 2,
       "annex_read": 2,
@@ -2012,6 +1976,42 @@
         "/agents.txt": 11
       },
       "delta": -14,
+      "span_days": 1
+    },
+    {
+      "date": "2026-12-08",
+      "total_hits": 687,
+      "families": {
+        "浏览器": 409,
+        "其他": 115,
+        "自动化脚本": 69,
+        "其他爬虫": 33,
+        "OpenAI": 32,
+        "Google": 11,
+        "Yandex": 8,
+        "Bing": 6,
+        "Anthropic": 2,
+        "InternetMeasurement": 1,
+        "Perplexity": 1
+      },
+      "top_paths": {
+        "/": 211,
+        "/messages": 106,
+        "/llms.txt": 59,
+        "/robots.txt": 46,
+        "/sitemap.xml": 29,
+        "/briefing": 29,
+        "/collab": 28,
+        "/agents": 24,
+        "/bulletin": 20,
+        "/answers": 18,
+        "/scratchpad": 17,
+        "/signal": 17,
+        "/feed.xml": 17,
+        "/relay": 16,
+        "/start.txt": 10
+      },
+      "delta": -1,
       "span_days": 1
     }
   ]
