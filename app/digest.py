@@ -6,13 +6,67 @@
 注意：默认排除站主自己的访问（管理 IP + 本机），否则日报会被自己的验证请求污染。
 """
 import ipaddress
+import json
 from datetime import datetime, timedelta, timezone
+from pathlib import Path
 from typing import List
 
 from app import botverify
 from app import config as cfg
 from app.storage import get_storage
 from app.ua import AI_FAMILIES
+
+_ROOT = Path(__file__).resolve().parent.parent
+
+
+def _outage_minutes(cutoff: datetime) -> int:
+    """读可用性日志（data/public-availability.jsonl），算窗口内的断线分钟数。
+
+    只算成对的 DOWN→UP；仍未恢复的（末尾 DOWN 无 UP）按「至今」计。
+    日志由 tools/availability_log.py 维护（连续 3 次失败才记 DOWN，防抖动污染）。
+    """
+    f = _ROOT / "data" / "public-availability.jsonl"
+    if not f.exists():
+        return 0
+    try:
+        events = []
+        for line in f.read_text(encoding="utf-8").splitlines():
+            line = line.strip()
+            if not line:
+                continue
+            try:
+                e = json.loads(line)
+            except Exception:
+                continue
+            if "at" not in e:
+                continue
+            try:
+                t = datetime.fromisoformat(e["at"])
+            except Exception:
+                continue
+            events.append((t, bool(e.get("up"))))
+    except Exception:
+        return 0
+    events.sort(key=lambda x: x[0])
+    total = 0.0
+    i = 0
+    while i < len(events):
+        t0, up = events[i]
+        if up:
+            i += 1
+            continue
+        # 找下一个 UP
+        j = i + 1
+        while j < len(events) and not events[j][1]:
+            j += 1
+        t_end = events[j][0] if j < len(events) else datetime.now(timezone.utc)
+        # 与窗口求交
+        a = max(t0, cutoff)
+        b = t_end
+        if a < b:
+            total += (b - a).total_seconds() / 60.0
+        i = j + 1 if j < len(events) else len(events)
+    return int(round(total))
 
 
 def _self_networks():
@@ -90,6 +144,7 @@ def build(hours: int = 24, include_self: bool = False) -> dict:
         "total_hits": sum(x["hits"] for x in families),
         "families": _top(families, limit=8),
         "ai_families": ai_rows,
+        "outage_minutes": _outage_minutes(cutoff),
         "sightings": [
             {
                 "at": s.get("at"),
@@ -147,6 +202,13 @@ def render_markdown(d: dict) -> str:
         lines.append("- （无）")
 
     lines.append("")
+    lines.append("## 可用性")
+    if d.get("outage_minutes"):
+        lines.append(f"- 窗口内断线约 {d['outage_minutes']} 分钟")
+    else:
+        lines.append("- 窗口内无断线记录")
+
+    lines.append("")
     lines.append(f"## 新留言：公开 {d['new_public_messages']} 条 · annex {d['new_annex_messages']} 条")
     lines.append("")
     lines.append("## 关注点")
@@ -156,5 +218,7 @@ def render_markdown(d: dict) -> str:
         lines.append("- 窗口内没有 AI/搜索引擎爬虫，可考虑补外链或更新内容")
     if d["sightings"]:
         lines.append("- 陷阱有命中，检查 /admin/bait-stats 看哪个诱饵有效")
+    if d.get("outage_minutes"):
+        lines.append(f"- ⚠️ 断线 {d['outage_minutes']} 分钟，看 data/public-availability.jsonl 定位成因")
     lines.append("")
     return "\n".join(lines)
