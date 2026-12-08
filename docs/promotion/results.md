@@ -2083,3 +2083,53 @@ watchdog.ps1:280  The string is missing the terminator
 
 ---
 
+
+---
+
+# 2026-12-08：修掉重启风暴的根因——degraded 也重启
+
+## 量化结果（断线 10 次）
+
+| 触发类型 | 次数 |
+| --- | --- |
+| SSL EOF / 握手超时 | 6 |
+| HTTP 503 / 530 | 2 |
+| 本机端口拒绝 | 1 |
+| 回填 | 1 |
+
+时长：7 次正好 10 分钟（= 一个循环间隔的采样粒度），2 次 21–27 分，1 次 115 分（本机断网）。
+大多集中在**晚间 21:00–23:00**。
+
+## 根因
+
+看门狗的重启条件是 `status -ne "healthy"` —— 把 **degraded**（仍在服务、只是连接数少）也算成「异常」去重启。
+12-03 因此**在 2 小时内重启 cloudflared 5 次**（每次 degraded conns=1 → 重启 → 还是 degraded conns=1 → 再重启…），
+每次重启制造一次 10 分钟级中断。这就是「几乎每天 10 分钟断线」的一大来源。
+
+## 修法（一行条件）
+
+```powershell
+# 改前
+if ($api.status -ne "healthy" -or $api.connections -lt 1) {
+# 改后
+if ($api.status -eq "down" -or $api.connections -lt 1) {
+```
+
+并补一条日志：`degraded（conns=N）仍在服务，不重启`。
+
+**理由**：Cloudflare 隧道 status 三态里，`degraded` = 隧道在跑、只是连接数比平时少（仍在服务）；
+`down` = 真的断连。重启一个「还在服务」的隧道，只会制造中断，不会让它变好——
+真正 down 时（conns=0）再重启才对。
+
+## 验证
+
+- 语法校验 exit=0；BOM 已补回（这次 edit 后立刻补，不再重蹈看门狗静默死亡的覆辙）
+- 当前隧道 `healthy, conns=4`，新逻辑判定「健康，不动」
+
+## 效果预期
+
+- 消掉「degraded 反复重启」的 10 分钟级中断
+- 真 down（conns=0）仍会立即重启，不会漏
+
+---
+
