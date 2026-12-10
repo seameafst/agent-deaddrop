@@ -188,7 +188,10 @@ def available() -> bool:
 
 
 def self_url() -> str:
-    return cfg.MCP_SELF_URL or cfg.PUBLIC_BASE_URL or "http://127.0.0.1:8000"
+    # MCP 工具回调自身 HTTP API。工具和 API 跑在同一个 uvicorn 进程里，
+    # 默认必须走 localhost——走 PUBLIC_BASE_URL 会把每次工具调用绕一圈公网隧道，
+    # 隧道一抖（每天那几次 SSL 握手超时）工具就跟着挂。只有显式设 MCP_SELF_URL 才覆盖。
+    return cfg.MCP_SELF_URL or "http://127.0.0.1:8000"
 
 
 def _req(path: str, method: str = "GET", body=None, headers=None):
