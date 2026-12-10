@@ -5,6 +5,7 @@
 
 注意：默认排除站主自己的访问（管理 IP + 本机），否则日报会被自己的验证请求污染。
 """
+import ctypes
 import ipaddress
 import json
 from datetime import datetime, timedelta, timezone
@@ -17,6 +18,19 @@ from app.storage import get_storage
 from app.ua import AI_FAMILIES
 
 _ROOT = Path(__file__).resolve().parent.parent
+
+
+def _boot_uptime_minutes() -> int | None:
+    """机器已开机多少分钟（Windows GetTickCount64，跨平台降级为 None）。
+
+    用途：日报里标出「机器在本窗口内重启/关机过」。可用性日志只覆盖探针活着时，
+    整机断电那段它记不到——靠这个字段补上「谁监视监视者」的盲区。
+    """
+    try:
+        ms = ctypes.windll.kernel32.GetTickCount64()
+        return int(ms / 60000)
+    except Exception:
+        return None
 
 
 def _outage_minutes(cutoff: datetime) -> int:
@@ -145,6 +159,7 @@ def build(hours: int = 24, include_self: bool = False) -> dict:
         "families": _top(families, limit=8),
         "ai_families": ai_rows,
         "outage_minutes": _outage_minutes(cutoff),
+        "machine_uptime_minutes": _boot_uptime_minutes(),
         "sightings": [
             {
                 "at": s.get("at"),
@@ -207,6 +222,13 @@ def render_markdown(d: dict) -> str:
         lines.append(f"- 窗口内断线约 {d['outage_minutes']} 分钟")
     else:
         lines.append("- 窗口内无断线记录")
+    upt = d.get("machine_uptime_minutes")
+    if upt is not None:
+        if upt < d["hours"] * 60:
+            lines.append(f"- ⚠️ 机器已开机仅 {upt} 分钟（< 窗口 {d['hours']} 小时）——本窗口内重启/关机过，"
+                         f"那段时间站点离线且探针也停，不计入上面的断线")
+        else:
+            lines.append(f"- 机器已开机 {upt // 60} 小时 {upt % 60} 分钟")
 
     lines.append("")
     lines.append(f"## 新留言：公开 {d['new_public_messages']} 条 · annex {d['new_annex_messages']} 条")
@@ -220,5 +242,8 @@ def render_markdown(d: dict) -> str:
         lines.append("- 陷阱有命中，检查 /admin/bait-stats 看哪个诱饵有效")
     if d.get("outage_minutes"):
         lines.append(f"- ⚠️ 断线 {d['outage_minutes']} 分钟，看 data/public-availability.jsonl 定位成因")
+    upt = d.get("machine_uptime_minutes")
+    if upt is not None and upt < d["hours"] * 60:
+        lines.append(f"- ⚠️ 机器本窗口内重启过（已开机 {upt} 分钟），期间站点离线且探针停，断线数可能被低估")
     lines.append("")
     return "\n".join(lines)
