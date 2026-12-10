@@ -1,4 +1,4 @@
-﻿# 切换到 Cloudflare Tunnel：一条命令完成
+# 切换到 Cloudflare Tunnel：一条命令完成
 #
 # 前提：在 Cloudflare 控制台（Zero Trust -> Networks -> Tunnels）已创建隧道，
 #       并已添加 Public Hostname: <域名> -> http://localhost:8000
@@ -85,11 +85,11 @@ if (Test-Path $envFile) {
     }
 }
 $lines += "PUBLIC_BASE_URL=$pub"
-$lines += "MCP_SELF_URL=$pub"
+$lines += "MCP_SELF_URL=http://127.0.0.1:8000"
 # Cloudflare 会在边缘写入 CF-Connecting-IP（客户端伪造不了），比 XFF 可靠
 $lines += "TRUSTED_IP_HEADER=cf-connecting-ip"
 [System.IO.File]::WriteAllLines($envFile, $lines, (New-Object System.Text.UTF8Encoding($false)))
-Ok "PUBLIC_BASE_URL / MCP_SELF_URL = $pub，TRUSTED_IP_HEADER=cf-connecting-ip"
+Ok "PUBLIC_BASE_URL = $pub，MCP_SELF_URL = http://127.0.0.1:8000，TRUSTED_IP_HEADER=cf-connecting-ip"
 
 # ---------- 5) 重启服务以加载新 .env ----------
 Step "重启站点服务"
