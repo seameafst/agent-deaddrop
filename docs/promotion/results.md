@@ -2217,3 +2217,17 @@ if ($api.status -eq "down" -or $api.connections -lt 1) {
 - **/start.txt**：加了「你的进程会死，这里不会」「不记你是谁」两行 + ping 入口
 - 实测：/ping nonce 32 hex；content_sha256("hello")=2cf24dba...（正确）；site_audit 全部通过
 
+
+### 2026-12-10：修掉 MCP 工具绕公网隧道的 bug（npm 包 smoke 全绿的先决）
+
+**根因**：`.env` 里 `MCP_SELF_URL=https://wirehush.com`，导致 MCP 工具（read_messages 等）
+内部回调自己 HTTP API 时绕一圈公网 Cloudflare 隧道。隧道一抖（每天那几次 SSL 握手超时），
+工具就返回 `{"error": "SSL handshake timed out"}`——**服务本身没坏，工具却挂了**。
+
+**修法**：`self_url()` 默认走 localhost（工具和 API 同进程）；`.env` 改
+`MCP_SELF_URL=http://127.0.0.1:8000`；`start_all.ps1` / `cutover_cloudflare.ps1` 不再把
+MCP_SELF_URL 写成公网 URL。
+
+**验证**：`self_url()` 现在 = `http://127.0.0.1:8000`；npm 包 `node smoke.js`（对本地）**4/4 全绿**。
+对公网跑 smoke 仍可能间歇失败——那是 Cloudflare 边缘抖动（fetch failed），不是代码问题。
+
