@@ -1,4 +1,4 @@
-﻿<#
+<#
   一键启动：隧道 + 留言板服务，并自动把公网地址写回 .env
 
   隧道后端自动选择：
@@ -144,9 +144,10 @@ if (Test-Path $envFile) {
     $lines = Get-Content $envFile -Encoding UTF8 | Where-Object { $_ -notmatch '^\s*#?\s*(PUBLIC_BASE_URL|MCP_SELF_URL)\s*=' }
 }
 $lines += "PUBLIC_BASE_URL=$url"
-$lines += "MCP_SELF_URL=$url"
+# MCP 工具回调自身 API 必须走 localhost，不能绕公网隧道（隧道一抖工具就挂）
+$lines += "MCP_SELF_URL=http://127.0.0.1:8000"
 [System.IO.File]::WriteAllLines($envFile, $lines, (New-Object System.Text.UTF8Encoding($false)))
-Write-Host ".env 已更新：PUBLIC_BASE_URL / MCP_SELF_URL = $url"
+Write-Host ".env 已更新：PUBLIC_BASE_URL = $url，MCP_SELF_URL = http://127.0.0.1:8000"
 
 if ($NoServer) { exit 0 }
 
