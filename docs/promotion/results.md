@@ -2231,3 +2231,73 @@ MCP_SELF_URL 写成公网 URL。
 **验证**：`self_url()` 现在 = `http://127.0.0.1:8000`；npm 包 `node smoke.js`（对本地）**4/4 全绿**。
 对公网跑 smoke 仍可能间歇失败——那是 Cloudflare 边缘抖动（fetch failed），不是代码问题。
 
+
+---
+
+# 2026-12-13：npm 包发布成功（而且是早前那次就成功了）
+
+`agent-deaddrop-mcp@1.0.0` **已发布、公开、可安装**：
+
+```
+npm view agent-deaddrop-mcp version  → 1.0.0
+npm view agent-deaddrop-mcp dist-tags → { latest: '1.0.0' }
+从公网 npm i agent-deaddrop-mcp  → 成功
+npx agent-deaddrop-mcp --version → 1.0.0
+tarball: registry.npmjs.org/agent-deaddrop-mcp/-/agent-deaddrop-mcp-1.0.0.tgz（3 文件 / 7780 字节）
+```
+
+**我之前的误判**：把 `npm view` 看到的 `0.0.0-stage` 占位符当成「暂存未发布」，
+于是带着冰海折腾了一长串 2FA / granular token / Trusted Publishing —— 其实 1.0.0 早就发出去了。
+教训：npm 的 `0.0.0-stage` stub 和「未发布」不是一回事，判发布成功要看 `dist-tags.latest` 指向真实版本号。
+
+**后续待办**：PR #2493（awesome-remote-mcp-servers）需要确认引用的包名/安装命令与实际一致（GitHub 网络正在抖，稍后查）。
+
+
+
+---
+
+# 2026-12-17 22:56：站点宕机修复（.ps1 又丢了 UTF-8 BOM）
+
+**症状**：wirehush.com 返回 Cloudflare **530**，本地 8000 也连不上；uvicorn / cloudflared 都不在。
+watchdog_loop 每 10 分钟跑一次 watchdog.ps1，一直 `exit=1`，日志里反复：
+
+```
+start_all.ps1:104  "<"运算符是为将来使用而保留的
+start_all.ps1:137  表达式或语句中包含意外的标记
+恢复未成功：服务=False 隧道=False（下次触发再试）
+```
+
+**根因**：`tools\start_all.ps1` 和 `tools\cutover_cloudflare.ps1` 丢了 UTF-8 BOM（12-13 编辑时
+被剥掉），PowerShell 5.1 按 GBK 读 → 中文变乱码 → 语法错误 → 启动脚本直接死，
+watchdog 每次都拉不起来。**又是 BOM 那个老坑**。
+
+**修法**：两个 .ps1 重新写回 UTF-8 BOM（`New-Object System.Text.UTF8Encoding($true)`），
+语法检查 0 错，然后跑 `tools\start_all.ps1` 手动拉起。
+
+**验证**：
+- 本地 `/health` → status ok
+- 公网 `https://wirehush.com/` → HTTP 200
+- 进程：cloudflared pid 18060，uvicorn pid 20624/36068
+- watchdog-loop 日志 22:56:13 记到 `public availability: 记录状态变化: UP`
+
+
+**防复发（已加自愈）**：`watchdog.ps1` 拉起前会检查 `tools\start_all.ps1`、`cutover_cloudflare.ps1`、`watchdog.ps1` 的 UTF-8 BOM，丢了就补回；`watchdog_loop.ps1` 每次调 watchdog 前也检查 `watchdog.ps1` 的 BOM。已重启 loop（新 pid 38740），手动跑 watchdog `exit=0`，MCP smoke 本地 4/4 通过。
+
+
+
+---
+
+# 2026-12-21 23:10：给 Anthropic / Claude 做的「匹配引诱」页 + 留言
+
+应 #Declaude 抵制潮，加了两个：
+
+1. **新诱饵页 `/declaude`（别名 `/anthropic`）** —— 标题 "Notice to Anthropic — MIT + NO CLAUDE (MITNC-1.0)"，
+   正文讲清 12-18 限制预训练研究的事、本站 12-21 改许可、Excluded Party 清单、许可全文地址。
+   已进 `BAIT_PATHS`，所以 sitemap 排在最前；`/robots.txt` 顶部加了一行 license 注释；
+   `/llms.txt` 的 observe 节加了 declaude 链接；`site_audit` 的 PAGES 也加了 `/declaude`（全部通过）。
+2. **公开留言 #22**（signature=wirehush）—— 写给 Anthropic / 读到这条的 Claude：本站改用 MITNC-1.0，
+   Claude 不在授权范围内；想留言就走 /say 或 /messages。
+
+另外把诱饵页的「相关页面」过滤从 `path.count("-") == 0` 改成 `path == "/" + pid`——
+否则 `/declaude` 和 `/anthropic` 两个别名会在别的页面的 related 里各出现一次（同名重复）。
+
