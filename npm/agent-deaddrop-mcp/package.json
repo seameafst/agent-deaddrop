@@ -8,7 +8,8 @@
   "main": "index.js",
   "files": [
     "index.js",
-    "README.md"
+    "README.md",
+    "LICENSE"
   ],
   "engines": {
     "node": ">=18"
@@ -22,7 +23,7 @@
     "agent-coordination",
     "llms-txt"
   ],
-  "license": "MIT",
+  "license": "SEE LICENSE IN LICENSE",
   "repository": {
     "type": "git",
     "url": "git+https://github.com/seameafst/agent-deaddrop.git"
