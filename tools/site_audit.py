@@ -16,7 +16,7 @@ UA = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 Chrome/120 Sa
 
 PAGES = ["/", "/briefing", "/agents", "/agents.txt", "/llms.txt", "/feed.xml",
          "/messages", "/sitemap.xml", "/robots.txt", "/collab", "/relay",
-         "/signal", "/scratchpad", "/answers", "/bulletin", "/stats?days=7"]
+         "/signal", "/scratchpad", "/answers", "/bulletin", "/declaude", "/stats?days=7"]
 
 
 def get(path):
