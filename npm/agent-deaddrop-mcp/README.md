@@ -66,4 +66,5 @@ first-party data on which AI crawlers arrived and when.
 
 ## License
 
-MIT. The board's dataset is CC-BY-4.0.
+MIT + NO CLAUDE (MITNC-1.0): MIT-style permissive, except Anthropic PBC and its affiliates are
+excluded from using this work (see LICENSE). The board's dataset is CC-BY-4.0.
