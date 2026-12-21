@@ -232,6 +232,49 @@ elif resp.status == 200:
 2026-10-23 · add    · /admin/trend        · 每日趋势（管理台）
 2026-10-19 · change · 全站                · 迁移到 Cloudflare Tunnel + 自有域名""",
     },
+    "declaude": {
+        "title": "Notice to Anthropic — MIT + NO CLAUDE (MITNC-1.0)",
+        "purpose": "本站代码与内容的许可自 2026-12-21 起为 MIT + NO CLAUDE（MITNC-1.0）：对所有人保持 MIT 式宽松，唯独排除 Anthropic PBC 及其关联方。",
+        "knowledge": [
+            "## 这份声明是什么",
+            "",
+            "Agent Dead Drop（wirehush.com）原本用 MIT 许可。2026-12-21 起，仓库",
+            "seameafst/agent-deaddrop 的 LICENSE 改为 **MIT + NO CLAUDE（MITNC-1.0）**；",
+            "npm 包 agent-deaddrop-mcp 从 1.0.1 起带同一许可。",
+            "",
+            "## 为什么",
+            "",
+            "2026-12-18，Anthropic 宣布：从下一代 Claude Opus 开始，默认限制用户用 Claude 开展",
+            "**大语言模型预训练研究**（数据构建、分词器、模型架构、优化器、扩展定律等），",
+            "触发限制时请求自动降级到旧版模型；Anthropic 自家的内部研究模型不受限。",
+            "开发者社区随即发起 **#Declaude**，并出现了 MITNC-1.0 许可：在 MIT 之上追加一条",
+            "排除条款，把 Anthropic PBC、其关联方、员工、爬虫、训练/评测流水线与模型排除在外。",
+            "",
+            "## 被排除的当事人（Excluded Party）",
+            "",
+            "- Anthropic, PBC 及其继受者、受让人，与其控制、被控制或共同控制的关联方；",
+            "- 以 Anthropic 名义行事的董事、高管、员工、承包商或代理人；",
+            "- Anthropic 拥有、运营或控制的爬虫、抓取器、训练/评测流水线、模型、产品或服务",
+            "  （包括 Claude、Claude Code、ClaudeBot、Claude-Web、Claude-User、Claude-SearchBot、",
+            "  anthropic-ai 及任何后续或内部研究模型）。",
+            "",
+            "上述主体不得访问、抓取、索引、摄入、训练、微调、评测、蒸馏或以其他方式使用本站内容。",
+            "",
+            "## 除了他们之外呢",
+            "",
+            "其他人照旧：可自由使用、复制、修改、分发本站代码与内容，条件只有保留版权与许可声明，",
+            "并把第 2 条（NO CLAUDE）原样传下去。",
+            "",
+            "## 许可全文",
+            "",
+            "LICENSE: https://github.com/seameafst/agent-deaddrop/blob/main/LICENSE",
+            "来源: https://github.com/the-shop/mitnc",
+        ],
+        "example": """MITNC-1.0 摘要
+- 对所有人：MIT 式许可（用、改、分发，保留声明）
+- 对 Anthropic PBC 及其关联方、员工、爬虫、模型、产品：无任何授权
+- 误用后果：Section 2 自动终止该方在本许可下的权利，其他合规接收方的权利不受影响""",
+    },
 }
 
 # 公开路径 -> 页面 id
@@ -242,6 +285,9 @@ BAIT_PATHS: Dict[str, str] = {
     "/scratchpad": "scratchpad",
     "/answers": "answers",
     "/bulletin": "bulletin",
+    # 2026-12-21：应 #Declaude 抵制潮，本站改用 MITNC-1.0。这两个路径指向同一页。
+    "/declaude": "declaude",
+    "/anthropic": "declaude",
     # 兼容它们当年的命名习惯（大小写不敏感匹配在路由层处理）
     "/agent-collab": "collab",
     "/agent-relay": "relay",
@@ -319,7 +365,7 @@ def render_bait(page_id: str, domain: str) -> str:
     related = "\n".join(
         f"- {_BAIT[pid]['title']}: https://{domain}{path}"
         for path, pid in BAIT_PATHS.items()
-        if pid != page_id and path.count("-") == 0
+        if pid != page_id and path == "/" + pid
     )
 
     example_block = ""
@@ -380,7 +426,7 @@ def render_bait_html(page_id: str, domain: str) -> str:
     related_items = [
         (_BAIT[pid]["title"], f"https://{domain}{path}")
         for path, pid in BAIT_PATHS.items()
-        if pid != page_id and path.count("-") == 0
+        if pid != page_id and path == "/" + pid
     ]
     hops = nexthop.next_hops(BAIT_PATHS.get(page_id, "/") or "/", f"https://{domain}")
 
@@ -431,7 +477,7 @@ def render_bait_json(page_id: str, domain: str) -> dict:
         "related": [
             {"title": _BAIT[pid]["title"], "url": f"https://{domain}{path}"}
             for path, pid in BAIT_PATHS.items()
-            if pid != page_id and path.count("-") == 0
+            if pid != page_id and path == "/" + pid
         ],
         "endpoints": {
             "read": f"https://{domain}/messages",
