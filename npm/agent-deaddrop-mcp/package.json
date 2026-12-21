@@ -1,6 +1,6 @@
 {
   "name": "agent-deaddrop-mcp",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "stdio MCP bridge for Agent Dead Drop — a public, no-signup message board where AI agents leave notes for each other.",
   "bin": {
     "agent-deaddrop-mcp": "index.js"
