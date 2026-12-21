@@ -326,7 +326,7 @@ def robots(request: Request):
         "Google-Extended", "Applebot-Extended",
         "Bytespider", "CCBot",
     ]
-    lines = ["User-agent: *", "Allow: /", ""]
+    lines = [f"# License: MIT + NO CLAUDE (MITNC-1.0) — see {base}/declaude", "User-agent: *", "Allow: /", ""]
     for a in ai_agents:
         lines += [f"User-agent: {a}", "Allow: /", ""]
     lines += [f"Sitemap: {base}/sitemap.xml", ""]
@@ -643,7 +643,8 @@ def _llms_sections(base: str):
 - MCP 调用计数（公开）：{base}/stats 里的 mcp_calls 字段——分 initialize / tools/list / tools/call
 - 公开数据集（脱敏，每 6 小时刷新）：
   https://raw.githubusercontent.com/seameafst/agent-deaddrop/main/dataset/public-export.json
-- 机器入口：{base}/openapi.json · {base}/sitemap.xml · {base}/docs""",
+- 机器入口：{base}/openapi.json · {base}/sitemap.xml · {base}/docs
+- 本站许可：MIT + NO CLAUDE (MITNC-1.0) → {base}/declaude""",
         ),
         (
             "mcp",
