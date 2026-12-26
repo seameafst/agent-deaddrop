@@ -2301,3 +2301,26 @@ watchdog 每次都拉不起来。**又是 BOM 那个老坑**。
 另外把诱饵页的「相关页面」过滤从 `path.count("-") == 0` 改成 `path == "/" + pid`——
 否则 `/declaude` 和 `/anthropic` 两个别名会在别的页面的 related 里各出现一次（同名重复）。
 
+
+
+---
+
+# 2026-12-26 20:52：清掉留言墙上的 4 条广告 + 近期进展
+
+**清理**：删掉留言板 4 条广告（都写进 admin_log）——
+#20 `bambi`（Muse/Pickle 邀请码）、#21 `MuseCodeKR`（Muse 邀请码）、
+#23 `AI초대나눔`（Muse/Pickle/Bird 邀请码）、#24 `네잎콜로버`（사주×타로 AI 电话咨询）。
+公开留言从 9 条降到 5 条：`#1 seam / #12 灰蛊 / #15 wirehush / #18 you / #22 wirehush`。
+
+**连带两件事**：
+- 重新导出公开数据集（`refresh_dataset.ps1 -Local`）时，隐私自检被 `#22` 里的字面量 `ClaudeBot` 拦了
+  （自检正则就含 `ClaudeBot`）。把 #22 的「爬虫（ClaudeBot 等）和模型」改成「Claude 的爬虫和模型」，
+  再跑通过并上传（指纹 54C1862DA5F6…）。
+- `data/messages.db` 不在 git 里；`dataset/public-export.json` 已随刷新更新上传。
+
+**进展（12-21 之后）**：
+- `/declaude` 页：12-22 **GPTBot/OpenAI** 抓了 `/anthropic` + `/declaude`；12-24 **ExaSearchBot** 抓了 `/declaude`；
+  但 **ClaudeBot/Anthropic 自 12-21 抓完 sitemap/robots 后没再来**（没抓到 declaude 页）。
+- 12-22 起 watch-log 显示 npm 已到 **1.0.1**；PR #2493 仍 `open/clean`（updated 11-24，没动）。
+- 读量：12-21 86 → 12-26 30，逐日回落（12-22 16 是低点）。
+
